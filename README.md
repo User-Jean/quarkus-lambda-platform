@@ -13,7 +13,7 @@ de los módulos se activan solos, sin declarar nada: los jars traen su índice J
 | `quarkus-lambda-commons-http` | Lambdas de API HTTP. Incluye `core` | El stack HTTP: `quarkus-amazon-lambda-http`, `quarkus-resteasy-jackson` y `quarkus-hibernate-validator`, que la app no declara. Respuestas de error `{name, message, code, errors[]}` para 400, 404 y 409, `CorrelationFilter` (MDC y logs de los bodies) y `DateTimeMapper` (`dd/MM/yyyy`) |
 
 La versión de Quarkus de cada release está en `quarkus-lambda-dependencies/pom.xml` (`quarkus.platform.version`); hoy
-es 3.34.4. Todos salen juntos con la misma versión. El parent de una versión usa los módulos de esa misma versión y la versión de
+es 4.0.1. Todos salen juntos con la misma versión. El parent de una versión usa los módulos de esa misma versión y la versión de
 Quarkus con la que se probaron, así que una app nunca mezcla versiones incompatibles.
 
 ## Crear una lambda

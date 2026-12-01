@@ -31,6 +31,16 @@ public class TestResource {
 
   public record Fields(String name, String note, List<String> tags) {}
 
+  public record Quantity(int value) {
+    public Quantity {
+      if (value < 0) {
+        throw new IllegalArgumentException("must not be negative");
+      }
+    }
+  }
+
+  public record Order(Quantity quantity) {}
+
   @Inject DateTimeMapper dateTimeMapper;
 
   @GET
@@ -84,6 +94,12 @@ public class TestResource {
   @Path("/body")
   public Body body(@Valid Body body) {
     return body;
+  }
+
+  @POST
+  @Path("/order")
+  public Order order(Order order) {
+    return order;
   }
 
   @GET

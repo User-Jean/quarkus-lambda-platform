@@ -2,13 +2,13 @@ package com.xdyan.commons.http.error.provider;
 
 import static jakarta.ws.rs.core.Response.Status.BAD_REQUEST;
 
-import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import com.xdyan.commons.http.error.ErrorLog;
 import com.xdyan.commons.http.error.ErrorMessage;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import tools.jackson.databind.exc.ValueInstantiationException;
 
 @Provider
 public class ValueInstantiationProvider implements ExceptionMapper<ValueInstantiationException> {
@@ -23,7 +23,7 @@ public class ValueInstantiationProvider implements ExceptionMapper<ValueInstanti
             .map(e -> {
               var error = new ErrorMessage.Detail();
               error.setMessage(
-                  "The field " + e.getFieldName() + " " + exception.getCause().getMessage());
+                  "The field " + e.getPropertyName() + " " + exception.getCause().getMessage());
               error.setComponent(artifactId);
               return error;
             })
