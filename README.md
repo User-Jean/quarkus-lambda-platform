@@ -240,7 +240,7 @@ jobs:
 
 ## Para reemplazar algo
 
-- **`Clock`**: si la app produce su propio `Clock`, gana el de la app (`@DefaultBean`)
+- **`Clock`**: si la app produce su propio `Clock`, gana el de la app (`@Reserve`)
 - **Qué es error y qué es fault en X-Ray**: con `commons-http`, los 4xx de JAX-RS son `error` (del cliente) y lo demás
   `fault`. Una excepción propia que sea del cliente implementa `ClientError`
 

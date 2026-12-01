@@ -1,9 +1,11 @@
 package com.xdyan.commons.xray;
 
-import io.quarkus.arc.DefaultBean;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
-@DefaultBean
+@Reserve
+@Priority(0)
 @ApplicationScoped
 public class DefaultErrorClassifier implements ErrorClassifier {
 

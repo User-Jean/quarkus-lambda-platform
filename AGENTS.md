@@ -20,7 +20,7 @@ pom.xml                         quarkus-lambda-commons-parent: build of the libr
 ```
 com.xdyan.commons
 ├── xray/    (core) @XRayTraced, XRayTracedInterceptor, ClientError, ErrorClassifier (+ DefaultErrorClassifier)
-├── clock/   (core) ClockProducer (@DefaultBean), ClockConfig
+├── clock/   (core) ClockProducer (@Reserve), ClockConfig
 └── http/    (http) HttpConfig
     ├── error/    ErrorMessage, ErrorLog, ConflictException, InvalidFieldsException, HttpErrorClassifier, provider/*
     ├── contract/ ContractFirstCheck
@@ -40,7 +40,7 @@ com.xdyan.commons
   those dependencies breaks the apps: say it in the release
 - Every module has the `jandex-maven-plugin` (root pom): without `META-INF/jandex.idx` the apps don't discover its
   beans, providers or interceptors
-- A bean an app may want to replace is `@DefaultBean`
+- A bean an app may want to replace is `@Reserve` with `@Priority(0)` (CDI 5; `io.quarkus.arc.DefaultBean` is deprecated)
 - Configuration is a `@ConfigMapping` with prefix `xdyan.commons.<module or component>`, every property with
   `@WithDefault`. A JAX-RS `@Provider` reads it with `Instance<...>` when used: RESTEasy creates the providers before
   the mappings are registered (`SRCFG00027: Could not find a mapping`)
