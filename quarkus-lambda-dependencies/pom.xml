@@ -57,7 +57,6 @@
     <!-- Libraries the lambdas use outside the Quarkus BOM -->
     <lombok.version>1.18.48</lombok.version>
     <mapstruct.version>1.6.3</mapstruct.version>
-    <jackson-databind-nullable.version>0.2.13</jackson-databind-nullable.version>
 
     <!-- Plugins -->
     <compiler-plugin.version>3.16.0</compiler-plugin.version>
@@ -115,11 +114,6 @@
         <groupId>org.mapstruct</groupId>
         <artifactId>mapstruct-processor</artifactId>
         <version>${mapstruct.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.openapitools</groupId>
-        <artifactId>jackson-databind-nullable</artifactId>
-        <version>${jackson-databind-nullable.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
