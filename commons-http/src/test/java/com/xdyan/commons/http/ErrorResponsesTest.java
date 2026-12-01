@@ -108,6 +108,36 @@ public class ErrorResponsesTest {
   }
 
   @Test
+  @DisplayName("return 400 with the field when a value of the body has the wrong type")
+  public void mismatchedInput() {
+    given()
+        .contentType(JSON)
+        .body("{\"name\": \"abc\", \"unitPrice\": \"abc\"}")
+        .when()
+        .post("/test/body")
+        .then()
+        .statusCode(400)
+        .body("message", equalTo("Mismatched input failed"))
+        .body(
+            "errors[0].message",
+            equalTo("The field 'unitPrice' is mandatory or has invalid format"));
+  }
+
+  @Test
+  @DisplayName("return 400 with the field when the constructor of a value of the body fails")
+  public void valueInstantiation() {
+    given()
+        .contentType(JSON)
+        .body("{\"quantity\": {\"value\": -1}}")
+        .when()
+        .post("/test/order")
+        .then()
+        .statusCode(400)
+        .body("message", equalTo("Validation error occurred"))
+        .body("errors[0].message", equalTo("The field quantity must not be negative"));
+  }
+
+  @Test
   @DisplayName("return 400 when a date matches the format but doesn't exist (31/02)")
   public void dateThatDoesNotExist() {
     given()

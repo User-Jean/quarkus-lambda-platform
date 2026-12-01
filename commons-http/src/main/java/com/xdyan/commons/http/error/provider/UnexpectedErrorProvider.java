@@ -3,7 +3,6 @@ package com.xdyan.commons.http.error.provider;
 import static jakarta.ws.rs.core.Response.Status.BAD_REQUEST;
 import static jakarta.ws.rs.core.Response.Status.INTERNAL_SERVER_ERROR;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.xdyan.commons.http.error.ErrorLog;
 import com.xdyan.commons.http.error.ErrorMessage;
 import jakarta.ws.rs.WebApplicationException;
@@ -12,6 +11,7 @@ import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 import java.util.List;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import tools.jackson.core.JacksonException;
 
 /**
  * Every exception without a more specific provider, with the same body as the others: - a
@@ -37,7 +37,7 @@ public class UnexpectedErrorProvider implements ExceptionMapper<Exception> {
       status = wae.getResponse().getStatus();
       title = status >= 500 ? "Internal server error" : "Request error";
       message = exception.getMessage();
-    } else if (exception instanceof JsonProcessingException) {
+    } else if (exception instanceof JacksonException) {
       status = BAD_REQUEST.getStatusCode();
       title = "Validation error occurred";
       message = "The JSON is not valid";
