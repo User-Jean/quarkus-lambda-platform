@@ -57,12 +57,11 @@
     <!-- Libraries the lambdas use outside the Quarkus BOM -->
     <lombok.version>1.18.48</lombok.version>
     <mapstruct.version>1.6.3</mapstruct.version>
-    <jackson-databind-nullable.version>0.2.13</jackson-databind-nullable.version>
 
     <!-- Plugins -->
     <compiler-plugin.version>3.16.0</compiler-plugin.version>
     <surefire-plugin.version>3.6.1</surefire-plugin.version>
-    <openapi-generator-plugin.version>7.27.0</openapi-generator-plugin.version>
+    <openapi-generator-plugin.version>7.28.0</openapi-generator-plugin.version>
     <jandex-plugin.version>3.6.1</jandex-plugin.version>
     <source-plugin.version>3.4.0</source-plugin.version>
     <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
@@ -78,7 +77,7 @@
     <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
     <checkstyle.version>14.4.0</checkstyle.version>
     <pmd-plugin.version>3.28.0</pmd-plugin.version>
-    <pmd.version>7.29.0</pmd.version>
+    <pmd.version>7.30.0</pmd.version>
   </properties>
 
   <dependencyManagement>
@@ -115,11 +114,6 @@
         <groupId>org.mapstruct</groupId>
         <artifactId>mapstruct-processor</artifactId>
         <version>${mapstruct.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.openapitools</groupId>
-        <artifactId>jackson-databind-nullable</artifactId>
-        <version>${jackson-databind-nullable.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

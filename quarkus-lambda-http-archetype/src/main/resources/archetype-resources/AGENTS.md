@@ -62,7 +62,7 @@ surefire, `-Pnative`, resource filtering, the quarkus plugin and the OpenAPI gen
 - Dependencies are declared without `<version>`, except one the parent doesn't manage
 - Upgrading Quarkus or the library is changing only the version of the parent, never `quarkus.platform.version` here
 - The app is contract-first by having `src/main/resources/openapi.yaml`: the parent runs the generator (profile
-  `contract-first`) and adds `jackson-databind-nullable`; nothing is declared here. Its options (`containerDefaultToNull`,
+  `contract-first`); nothing is declared here. Its options (`containerDefaultToNull`, `openApiNullable=false`,
   `@RegisterForReflection` on models and enums…) are in the parent. Without that file the app doesn't start in dev and
   tests (`ContractFirstCheck` of the library)
 
