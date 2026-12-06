@@ -44,8 +44,8 @@ Una vez por proyecto:
   handler cualquiera, en la VPC de la base), el alias `live` que invoca API Gateway, el bucket S3 de los zips y un rol
   de IAM para GitHub Actions por OIDC que solo confíe en `develop` y `main` de este repo.
 - **Parámetros SSM** (SecureString): `/test/<nombre>/DB_USER`, `/test/<nombre>/DB_PASS` y los mismos para `prod`.
-- **Secret** `AWS_ROLE_ARN`: el ARN de ese rol.
-- **Variables** (Settings → Secrets and variables → Actions → Variables): `LAMBDA_ARTIFACTS_BUCKET` (el bucket) y, si no
+- **Variables** (Settings → Secrets and variables → Actions → Variables): `AWS_ROLE_ARN` (el ARN de ese rol; no es secreto,
+  la trust policy decide quién lo asume), `LAMBDA_ARTIFACTS_BUCKET` (el bucket) y, si no
   es `us-east-1`, `AWS_REGION`.
 - **Ruleset de tags**: Settings → Rules → Rulesets → New tag ruleset, tags `v*`, con *Restrict creations*, *Restrict
   updates* y *Restrict deletions*, y **GitHub Actions** en la bypass list: solo los workflows crean versiones.

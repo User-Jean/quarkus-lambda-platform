@@ -225,12 +225,15 @@ jobs:
       description: ${{ inputs.description }}
       aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
       artifacts-bucket: ${{ vars.LAMBDA_ARTIFACTS_BUCKET }}
-    secrets:
-      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+      aws-role-arn: ${{ vars.AWS_ROLE_ARN }}
 ```
 
 - El nombre de la lambda es `metadata.name` de `deploy/base.yaml`: las funciones son `<nombre>-test` y `<nombre>-prod`,
   y los zips van a `s3://<bucket>/<nombre>/<nombre>-X.Y.Z.zip`
+- `AWS_ROLE_ARN` es una **variable** del repo, no un secret: el ARN no da acceso por sí solo (la trust policy decide quién
+  asume el rol). El secret `AWS_ROLE_ARN` de versiones anteriores sigue funcionando si no se pasa `aws-role-arn`
+- El build nativo corre dentro de la imagen de Quarkus (`-Dquarkus.native.container-build=true`, Mandrel), la misma con
+  la que se prueba cada versión de Quarkus: un GraalVM instalado aparte puede no tener una API que Quarkus usa
 - Los scripts (`.github/lambda/`: `apply-manifest.sh`, `deploy-code.sh`, `check-version-unchanged.sh` y el schema del
   manifest; `.github/scripts/`: `next-version.sh` y `release-notes.sh`) se descargan en el mismo commit del workflow
   (`job.workflow_sha`): una lambda en `v0.4.0` corre los scripts de `v0.4.0`

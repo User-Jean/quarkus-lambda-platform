@@ -23,8 +23,7 @@ name: Lambda release to production
 #         notes: ${{ inputs.notes }}
 #         aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
 #         artifacts-bucket: ${{ vars.LAMBDA_ARTIFACTS_BUCKET }}
-#       secrets:
-#         AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+#         aws-role-arn: ${{ vars.AWS_ROLE_ARN }}
 on:
   workflow_call:
     inputs:
@@ -40,10 +39,14 @@ on:
         description: 'S3 bucket of the zips, usually the repository variable LAMBDA_ARTIFACTS_BUCKET'
         type: string
         required: true
+      aws-role-arn:
+        description: 'Role of GitHub Actions, assumed by OIDC (it only trusts develop and main), usually the repository variable AWS_ROLE_ARN. The ARN is not secret: the trust policy decides who assumes it'
+        type: string
+        default: ''
     secrets:
       AWS_ROLE_ARN:
-        description: 'Role of GitHub Actions, assumed by OIDC. It only trusts develop and main'
-        required: true
+        description: 'Deprecated, use the input aws-role-arn. Kept so the lambdas that pass it as a secret keep working'
+        required: false
     outputs:
       version:
         description: 'The version released, X.Y.Z'
@@ -75,9 +78,15 @@ jobs:
           exit 1
 
       - name: Check repository configuration
+        env:
+          ROLE_ARN: ${{ inputs.aws-role-arn || secrets.AWS_ROLE_ARN }}
         run: |
           if [[ -z $S3_BUCKET ]]; then
             echo "::error::Set the repository variable LAMBDA_ARTIFACTS_BUCKET (Settings → Secrets and variables → Actions → Variables)."
+            exit 1
+          fi
+          if [[ -z $ROLE_ARN ]]; then
+            echo "::error::Set the repository variable AWS_ROLE_ARN (Settings → Secrets and variables → Actions → Variables) and pass it as aws-role-arn."
             exit 1
           fi
 
@@ -126,7 +135,7 @@ jobs:
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-to-assume: ${{ inputs.aws-role-arn || secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       # The version description is overwritten on publish, so the code hash is compared instead:
