@@ -29,8 +29,7 @@ name: Lambda deploy to test
 #         description: ${{ inputs.description }}
 #         aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
 #         artifacts-bucket: ${{ vars.LAMBDA_ARTIFACTS_BUCKET }}
-#       secrets:
-#         AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+#         aws-role-arn: ${{ vars.AWS_ROLE_ARN }}
 on:
   workflow_call:
     inputs:
@@ -51,13 +50,17 @@ on:
         type: string
         required: true
       java-version:
-        description: 'Java version of GraalVM'
+        description: 'Java version of the JDK that runs Maven and the tests (the native build uses the builder image of Quarkus)'
         type: string
         default: '25'
+      aws-role-arn:
+        description: 'Role of GitHub Actions, assumed by OIDC (it only trusts develop and main), usually the repository variable AWS_ROLE_ARN. The ARN is not secret: the trust policy decides who assumes it'
+        type: string
+        default: ''
     secrets:
       AWS_ROLE_ARN:
-        description: 'Role of GitHub Actions, assumed by OIDC. It only trusts develop and main'
-        required: true
+        description: 'Deprecated, use the input aws-role-arn. Kept so the lambdas that pass it as a secret keep working'
+        required: false
     outputs:
       version:
         description: 'The version deployed, X.Y.Z'
@@ -94,6 +97,7 @@ jobs:
       - name: Check the inputs
         env:
           BUMP: ${{ inputs.bump }}
+          ROLE_ARN: ${{ inputs.aws-role-arn || secrets.AWS_ROLE_ARN }}
         run: |
           if [[ $BUMP != patch && $BUMP != minor && $BUMP != major ]]; then
             echo "::error::bump must be patch, minor or major (was '$BUMP')."
@@ -101,6 +105,10 @@ jobs:
           fi
           if [[ -z $S3_BUCKET ]]; then
             echo "::error::Set the repository variable LAMBDA_ARTIFACTS_BUCKET (Settings → Secrets and variables → Actions → Variables)."
+            exit 1
+          fi
+          if [[ -z $ROLE_ARN ]]; then
+            echo "::error::Set the repository variable AWS_ROLE_ARN (Settings → Secrets and variables → Actions → Variables) and pass it as aws-role-arn."
             exit 1
           fi
 
@@ -124,13 +132,13 @@ jobs:
             .github/scripts
             .github/lambda
 
-      - name: Set up GraalVM
-        uses: graalvm/setup-graalvm@v1
+      # Only a JDK: the native image is built inside the builder image of Quarkus (below)
+      - name: Set up JDK
+        uses: actions/setup-java@v5
         with:
           java-version: ${{ inputs.java-version }}
-          distribution: 'graalvm'
+          distribution: 'temurin'
           cache: maven
-          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compute next version
         id: next
@@ -161,7 +169,7 @@ jobs:
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-to-assume: ${{ inputs.aws-role-arn || secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       # An artifact is never overwritten: prod deploys the same zip that was tested
@@ -184,8 +192,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "${{ steps.next.outputs.tag }}" -m "$DESCRIPTION"
 
+      # In the builder image of Quarkus (Mandrel, quarkus.native.builder-image), the one each Quarkus version is
+      # tested with: a GraalVM installed apart can lack an API that Quarkus calls (e.g. Quarkus 4.0.1 with Oracle
+      # GraalVM 25.0.4: NoSuchMethodError registerBuildTimeIndyIncludeList)
       - name: Build native binary
-        run: mvn -B package -Pnative -DskipTests
+        run: mvn -B package -Pnative -DskipTests -Dquarkus.native.container-build=true
 
       - name: Verify version of the build
         run: |
@@ -255,7 +266,7 @@ jobs:
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-to-assume: ${{ inputs.aws-role-arn || secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Install check-jsonschema

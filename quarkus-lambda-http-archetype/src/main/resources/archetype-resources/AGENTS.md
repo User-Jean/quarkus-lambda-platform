@@ -137,7 +137,7 @@ the artifacts and the OIDC role of GitHub Actions.
   the steps, the scripts (`apply-manifest.sh`, `deploy-code.sh`, `next-version.sh`…) and the schema of `deploy/`
   are there, not in this repository. Upgrade both together (Dependabot opens one PR for each)
 - The name of the lambda is `metadata.name` of `deploy/base.yaml`; the repository passes the variables
-  `AWS_REGION` and `LAMBDA_ARTIFACTS_BUCKET` and the secret `AWS_ROLE_ARN`
+  `AWS_REGION`, `LAMBDA_ARTIFACTS_BUCKET` and `AWS_ROLE_ARN` (a variable: the ARN is not secret)
 
 ### Versions
 - Never in `pom.xml` (`<version>${revision}</version>`, `revision` = `0.0.0-SNAPSHOT`): `maven-git-versioning-extension`
@@ -146,7 +146,7 @@ the artifacts and the OIDC role of GitHub Actions.
 - Every checkout that runs Maven needs `fetch-depth: 0`, or the extension can't see the tags
 - Tags `v*` are created only by "Deploy to test" (protect them with a tag ruleset); PR validation fails if `<version>`/`<revision>` change
 
-### CI/CD (AWS role by OIDC, secret `AWS_ROLE_ARN`, trusted only on develop and main; variables `LAMBDA_ARTIFACTS_BUCKET` and optional `AWS_REGION`)
+### CI/CD (AWS role by OIDC, trusted only on develop and main; variables `AWS_ROLE_ARN`, `LAMBDA_ARTIFACTS_BUCKET` and optional `AWS_REGION`)
 Deploys only on demand (`workflow_dispatch`), nothing on push:
 1. **PR → develop or main** (`pr-validation.yaml`) — version guard + JVM tests + manifests of `deploy/` (`--dry-run`). No native build, no AWS
 2. **Deploy to test** (`deploy-test.yaml`, ref develop, inputs `bump` and `description`) — next version → tests → tag →

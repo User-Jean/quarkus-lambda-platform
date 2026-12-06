@@ -27,5 +27,4 @@ jobs:
       # Repository variables (Settings → Secrets and variables → Actions → Variables)
       aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
       artifacts-bucket: ${{ vars.LAMBDA_ARTIFACTS_BUCKET }}
-    secrets:
-      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+      aws-role-arn: ${{ vars.AWS_ROLE_ARN }}
